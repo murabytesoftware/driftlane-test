@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- (c) 2026 Murabyte - all rights reserved -->
+<title>Drift Lane</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Playgama Bridge: must be the first script, loaded normally, and initialized before the game loads -->
+<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
+<style>
+  :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+          --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+  html, body { margin: 0; padding: 0; background: #05060b; overflow: hidden; height: 100%; width: 100%; }
+  body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #game { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #brand { position: fixed; right: 8px; bottom: 6px; font: 500 10px/1 system-ui, -apple-system, sans-serif;
+           color: rgba(255,255,255,0.34); letter-spacing: 0.6px; pointer-events: none; z-index: 5; }
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 9;
+          background: #06070d; color: #cfd6e4; font: 600 13px/1.6 system-ui, -apple-system, sans-serif;
+          letter-spacing: 3px; transition: opacity .45s ease; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="brand">&copy; 2026 Murabyte</div>
+<div id="boot">DRIFT LANE</div>
+<script>window.onerror=function(m,u,l,c,e){document.title="ERR "+m+" @"+(u||"").split("/").pop()+":"+l;return false;};</script>
+<script>
+/* Boot: initialize the Bridge first (a required Playgama step), then load the game.
+   If the SDK is missing, blocked or slow, the game still starts - it has to run standalone
+   in the desktop shell with no portal at all. */
+(function () {
+  /* order matters: render.js boots the game as soon as it executes, and boot()
+     looks for the shell to open the menu. shell.js has to be in before it. */
+  var files = ['portal.js', 'game.js', 'audio.js', 'shell.js', 'render.js'];
+  var started = false;
+  function load() {
+    if (started) return;
+    started = true;
+    var i = 0;
+    (function next() {
+      if (i >= files.length) {
+        setTimeout(function () { try { if (window.Portal && Portal.gameReady) Portal.gameReady(); } catch (e) {} }, 700);
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = files[i++];
+      s.onload = next;
+      s.onerror = next;
+      document.body.appendChild(s);
+    })();
+  }
+  var init = null;
+  try { if (window.bridge && window.bridge.initialize) init = window.bridge.initialize(); } catch (e) {}
+  window.__bridgeInit = init;
+  if (init && init.then) init.then(load, load);
+  else load();
+  setTimeout(load, 2500);
+})();
+</script>
+</body>
+</html>
